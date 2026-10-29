@@ -127,6 +127,11 @@ export JAVA_HOME="C:\Program Files\Java\jdk-21"
 签名的密钥不进仓库。没配 `keystore.properties` 时 release 包会用 debug 签名 —— 能装能用，但换签名
 覆盖安装会失败。要自己签名就照 `keystore.properties.example` 生成一份。
 
+release 包只打 **arm64-v8a** 一份原生库（模块里唯一的 .so 是 DexKit 的结构兜底用）。四份 ABI 全打
+是 2.47 MB，只留 arm64 是 **1.32 MB**，而设备每次只会加载一份。要在 32 位设备上用，把
+`app/build.gradle.kts` 里 `ndk { abiFilters }` 加上 `armeabi-v7a` 重打即可 —— 不加也能跑，
+只是失去按结构找回的能力。
+
 ## 目录
 
 ```
