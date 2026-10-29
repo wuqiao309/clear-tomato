@@ -33,22 +33,14 @@ internal class FloatingBall(
      *
      * 这套和上面 KMP 那套是两个独立的实现，得单独挂。全工程只有红果带它，番茄上取不到目标会跳过。
      *
-     * 挂法绕了一层：球本身那个类（7.3.7 叫 `v32.e`、7.3.9 叫 `c42.h0`）包号随版本变，但**建它的服务**
-     * 名字是可读的、稳定的。所以从服务的 `getPendantFloatTips` 拿回球对象，再对它那个**实际类**挂
-     * 显隐方法 —— 升级时不用重新找类名。
+     * 控制器是混淆名，**随版本变**（7.3.9 番茄 `r32.o` / 红果 `y32.o`，7.4.3 番茄 `m82.o` / 红果 `w42.o`）。
+     * 不靠结构兜底，改为按候选名逐个试；命中形参表 `(ViewGroup, int, Context)` 的唯一方法即挂载点。
+     * 升级改名时把新名字加进 [LEGACY_PENDANT_CANDIDATES] 即可，命中不到就跳过、不影响其它规则。
      */
     private fun hideLegacyPendant() {
-        // 控制器是混淆名（7.3.7 叫 r32.o、7.3.9 叫 y32.o），所以名字找不着时按结构兜底：
-        // 「形参是 (ViewGroup, int, Context)、返回 void」这个方法在这场里是唯一的。
-        val attach = resolver.findMethodOrByShape(
-            LEGACY_PENDANT_CONTROLLER,
-            "t",
-            listOf("android.view.ViewGroup", "int", "android.content.Context"),
-            "void",
-            // 这个签名在红果里命中 4 个：框架的 Scene、上面那条 KMP 规则已经管的 PendantController、
-            // 一个接口声明，剩下才是它。排除项用可读名，跨版本稳定。
-            excluding = listOf(PENDANT),
-        )
+        val attach = LEGACY_PENDANT_CANDIDATES.firstNotNullOfOrNull { cls ->
+            resolver.findMethodByParams(cls, "android.view.ViewGroup", "int", "android.content.Context")
+        }
         hooks.intercept("float-pendant-legacy-attach", attach) { chain ->
             log.info("屏蔽一键领挂件（挂载）")
             null
@@ -146,8 +138,8 @@ internal class FloatingBall(
         const val PENDANT = "com.bytedance.ug.sdk.kmp.novel.pendant.manager.PendantController"
         const val LEGACY_PENDANT_SERVICE = "com.bytedance.ug.sdk.novel.pendant.PendantFloatTipsServiceImpl"
 
-        /** 老式挂件的控制器（7.3.7 叫 `r32.o`、7.3.9 叫 `y32.o`），球在它的挂载方法里贴到界面上。 */
-        const val LEGACY_PENDANT_CONTROLLER = "y32.o"
+        /** 老式挂件的控制器（混淆名，随版本变）：7.3.9 番茄 `r32.o`/红果 `y32.o`，7.4.3 番茄 `m82.o`/红果 `w42.o`。 */
+        val LEGACY_PENDANT_CANDIDATES = listOf("m82.o", "w42.o", "y32.o", "r32.o")
 
         /** 发帖球的创建者。球自己的类名每次都变，但这个辅助类名可读、稳定。 */
         const val EDITOR_HELPER = "com.dragon.read.social.pagehelper.editor.CommunityInfiniteEditorHelper"

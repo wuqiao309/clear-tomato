@@ -27,20 +27,6 @@ android {
         targetSdk = 35
         versionCode = 5
         versionName = "1.1.1"
-
-        /**
-         * 只打 arm64-v8a。
-         *
-         * 模块里唯一的原生库是 DexKit 的 `libdexkit.so`（结构兜底用），依赖打进来是 4 个 ABI 各一份、
-         * 且 .so 在 APK 里不压缩 —— 四份加起来 1.44 MB，占了整个包的 61%，而设备每次只会加载其中
-         * 一份。现在的手机（含本项目的实测机 K70 至尊版）都是 arm64-v8a，其余三份纯属占位。
-         *
-         * 代价：32 位 / x86 设备上 DexKit 加载不了，**按名字的规则照常工作**，只是失去按结构找回的
-         * 兜底能力（StructuralFinder 已经做了降级，不会崩）。
-         */
-        ndk {
-            abiFilters += "arm64-v8a"
-        }
     }
 
     signingConfigs {
@@ -88,8 +74,8 @@ android {
 
 dependencies {
     // 模块 API 由宿主框架提供，绝不能打进 APK。
+    // 除此之外**没有任何运行时依赖** —— 早先用过 DexKit 做「按结构查 dex」的兜底，
+    // 但它是唯一的原生库（4 个 ABI 共 1.44 MB，占整包六成），而它只服务一条从未触发过的规则，
+    // 已整体移除。现在定位目标全靠可读名 + 按形参表找，见 docs/升级维护.md。
     compileOnly(libs.libxposed.api)
-
-    // 按结构找类/方法的兜底（混淆名升级后会变，结构不会）。只在按名字找不到时才用到。
-    implementation(libs.dexkit)
 }
