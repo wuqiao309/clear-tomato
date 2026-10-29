@@ -100,6 +100,30 @@ class ClassResolver(
         return null
     }
 
+    /**
+     * 按形参表找方法，**不看方法名**。
+     *
+     * 混淆器每次升级都会给方法改名 —— 挂件的挂载方法 7.3.9 叫 `s`/`t`、7.4.3 叫 `v`，光加候选名永远
+     * 追不上。形参是框架类型，跨版本不变，所以按形参锁定更耐用。
+     *
+     * 要求命中唯一：命中多个就放弃，挂错一个比漏掉更糟。
+     */
+    fun findMethodByParams(className: String, vararg parameterTypeNames: String): Method? {
+        val owner = findClass(className) ?: return null
+        val parameterTypes = resolveAll(className, "<按形参查找>", parameterTypeNames) ?: return null
+        val matches = owner.declaredMethods.filter { it.parameterTypes.contentEquals(parameterTypes) }
+        if (matches.size != 1) {
+            val detail = if (matches.isEmpty()) {
+                "没有匹配的方法"
+            } else {
+                "命中 ${matches.size} 个：${matches.joinToString { it.name }}"
+            }
+            log.warn("放弃查找 $className(${parameterTypeNames.joinToString()})：$detail")
+            return null
+        }
+        return matches.single().also { it.isAccessible = true }
+    }
+
     /** 沿类继承链向上查找方法。 */
     fun findMethodInHierarchy(
         className: String,

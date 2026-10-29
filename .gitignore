@@ -31,3 +31,6 @@ Thumbs.db
 
 # 本地打包产物
 dist/
+
+# 本地工作区记录（AI 助手用），不属于源码
+.workbuddy-ai/

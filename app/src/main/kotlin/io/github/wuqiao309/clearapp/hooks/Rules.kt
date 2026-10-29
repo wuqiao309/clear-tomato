@@ -32,9 +32,10 @@ internal object Rules {
         /**
          * 「我的」页上要整张屏蔽的卡片，取值见 `CardType`。
          *
-         * 金币、现金余额、微信提现、福利是同一张 Polaris 卡里的几行，整张去掉最干净。
+         * - `POLARIS`：金币、现金余额、微信提现、福利是同一张 Polaris 卡里的几行，整张去掉最干净。
+         * - `DOUYIN_WALLET`：「我的钱包」那张卡，里面就是余额和微信提现入口。
          */
-        val MINE_CARDS_BLOCKED = setOf("POLARIS")
+        val MINE_CARDS_BLOCKED = setOf("POLARIS", "DOUYIN_WALLET")
 
         /** 「我的」页金币/提现相关的入口，取值见 [MyTabCell]。 */
         val MINE_CELLS_BLOCKED = setOf(

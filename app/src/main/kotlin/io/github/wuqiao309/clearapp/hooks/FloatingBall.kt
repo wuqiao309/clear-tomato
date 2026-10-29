@@ -64,12 +64,21 @@ internal class FloatingBall(
     /**
      * 信息流右下角的发帖悬浮球（一个没文字的圆按钮）。
      *
-     * 挂的是球自己的显隐开关（内部把 alpha 从 0 动到 1 或反过来）。上层的 `show()`/`hide()` 最终都
-     * 落到它，但显示它的路径不止 `show()` 一条 —— 所以挂这里而不是挂入口。把入参改成 false，等于
-     * 「不管谁想显示都当没说过」。
+     * 球自己那个类的名字每次升级都变（7.3.9 `dd5.o`、7.4.3 `sf5.m`），但**建球的辅助类**名字是可读的、
+     * 稳定的，而它的 `b()` 返回的就是球本身 —— 所以从返回类型拿实际类，类名不用写死。
+     *
+     * 拿到类之后挂它自己的 alpha 开关（内部把 alpha 从 0 动到 1 或反过来），把入参改成 false 等于
+     * 「不管谁想显示都当没说过」。只挂 `show()` 不够 —— 实测球是从别的路径直接调这个开关显示的。
      */
     private fun hideEditorBall() {
-        val toggle = resolver.findMethod(EDITOR_BALL, "i", "boolean")
+        val ballClass = resolver.findMethod(EDITOR_HELPER, "b")?.returnType
+        val toggle = ballClass?.let { ball ->
+            listOf("g", "i").firstNotNullOfOrNull { name ->
+                runCatching { ball.getDeclaredMethod(name, Boolean::class.javaPrimitiveType) }
+                    .getOrNull()
+                    ?.also { it.isAccessible = true }
+            }
+        }
         hooks.intercept("float-editor-ball", toggle) { chain ->
             log.info("屏蔽发帖悬浮球")
             chain.proceed(arrayOf<Any?>(false))
@@ -83,9 +92,14 @@ internal class FloatingBall(
      * 到界面上。方法名两个 app 不一样（番茄 `s`、红果 `t`），所以按参数表找。
      */
     private fun hidePendant() {
+        // 方法名每个版本都在换（7.3.7 `s`、7.3.9 `s`/`t`、7.4.3 `v`），所以名字只是快路径；
+        // 真兜底是按形参表找 —— 这个类里 (ViewGroup, int, Context) 只有挂载这一个方法。
         val attach = resolver.findMethodAnyName(
             PENDANT,
-            listOf("s", "t"),
+            listOf("s", "t", "v"),
+            "android.view.ViewGroup", "int", "android.content.Context",
+        ) ?: resolver.findMethodByParams(
+            PENDANT,
             "android.view.ViewGroup", "int", "android.content.Context",
         )
         hooks.intercept("float-pendant-attach", attach) { chain ->
@@ -96,7 +110,11 @@ internal class FloatingBall(
 
     /** 继续看悬浮球（KMP 版，会把自己塞进 Activity 的 content 里）。 */
     private fun hideKmpContinueBall() {
-        hooks.intercept("float-kmp-continue-attach", resolver.findMethod(CONTINUE_BALL, "j", "android.content.Context")) { chain ->
+        // 挂载方法 7.3.9 叫 `j(Context)`、7.4.3 叫 `g(Context)`；这个类里只有这一个吃 Context 的方法。
+        hooks.intercept(
+            "float-kmp-continue-attach",
+            resolver.findMethodByParams(CONTINUE_BALL, "android.content.Context"),
+        ) { chain ->
             log.info("屏蔽继续看悬浮球")
             null
         }
@@ -131,8 +149,8 @@ internal class FloatingBall(
         /** 老式挂件的控制器（7.3.7 叫 `r32.o`、7.3.9 叫 `y32.o`），球在它的挂载方法里贴到界面上。 */
         const val LEGACY_PENDANT_CONTROLLER = "y32.o"
 
-        /** 发帖球。7.3.7 是 `ma5.o`、7.3.9 是 `dd5.o`（混淆包号每次升级都会变）。 */
-        const val EDITOR_BALL = "dd5.o"
+        /** 发帖球的创建者。球自己的类名每次都变，但这个辅助类名可读、稳定。 */
+        const val EDITOR_HELPER = "com.dragon.read.social.pagehelper.editor.CommunityInfiniteEditorHelper"
 
         val GROWTH_ENTRIES = listOf(
             "m",

@@ -13,7 +13,7 @@ internal class BookshelfTabs(
 ) {
 
     fun install() {
-        val rebuild = resolver.findMethodAnyName(FRAGMENT, listOf("dh", "ch"), "boolean")
+        val rebuild = resolver.findMethodAnyName(FRAGMENT, listOf("dh", "ch", "Ih"), "boolean")
         hooks.intercept(ID, rebuild) { chain ->
             dropBlockedTabs()
             chain.proceed()
@@ -47,8 +47,8 @@ internal class BookshelfTabs(
     private companion object {
         const val ID = "fanqie-bookshelf-subtab"
         const val FRAGMENT = "com.dragon.read.component.biz.impl.bookshelf.tab.MultiTabShelfFragment"
-        /** 子 tab 注册表。类名随版本变：7.3.7 是 `t76.i`、7.3.9 是 `hb6.i`。 */
-        val REGISTRY_CANDIDATES = listOf("hb6.i", "t76.i")
+        /** 子 tab 注册表。类名随版本变：7.3.7 是 `t76.i`、7.3.9 是 `hb6.i`、7.4.3 是 `af6.i`。 */
+        val REGISTRY_CANDIDATES = listOf("af6.i", "hb6.i", "t76.i")
         const val TAB_LIST_FIELD = "d"
     }
 }
