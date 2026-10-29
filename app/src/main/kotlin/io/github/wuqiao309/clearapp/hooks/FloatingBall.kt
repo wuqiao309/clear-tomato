@@ -110,7 +110,13 @@ internal class FloatingBall(
             log.info("屏蔽继续看悬浮球")
             null
         }
-        hooks.replaceBoolean("float-kmp-continue-showing", resolver.findMethod(CONTINUE_BALL, "o"), false)
+        // 「是否在显示」的开关：无参、返回 boolean。番茄叫 `o`、红果叫 `n`（都在 onDestroy 前一位，
+        // 两个 app 的混淆错位是稳定的）。加候选名而不是写死，免得下次只换一个 app 的名字。
+        hooks.replaceBoolean(
+            "float-kmp-continue-showing",
+            resolver.findMethodAnyName(CONTINUE_BALL, listOf("o", "n")),
+            false,
+        )
     }
 
     /** 主页面上的「继续看」悬浮窗（旧实现）。 */
@@ -147,8 +153,8 @@ internal class FloatingBall(
         val GROWTH_ENTRIES = listOf(
             "m",
             "tryShowLowTakeCashFloatingView",
-            "tryShowComic7DayFloatingView",
-            "tryShowFestivalComicGuideFloatingView",
+            // 7.4.3 起宿主把「漫画 7 天引导」「节日漫画引导」整个功能删了（全 dex 扫描零命中），
+            // 这两条规则随之移除 —— 留着只会永远打跳过日志。
         )
     }
 }
