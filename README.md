@@ -15,7 +15,7 @@
 | 书城顶部子 tab | 去掉 **看剧 / 视频 / 商城** |
 | 书架顶部子 tab | 去掉 **收藏** |
 | 「我的」页 | 去掉 **金币 / 现金余额 / 微信提现 / 福利** 整块、「我的钱包」卡，以及底部 **推荐流** |
-| 悬浮球 | 金币挂件、发帖球、继续看悬浮窗、冷启增长悬浮条 全部去掉 |
+| 悬浮球 | 金币挂件、发帖球、继续看悬浮窗、冷启增长悬浮条、左边缘「继续观看」短剧挂件 全部去掉 |
 
 ### 红果免费短剧 `com.phoenix.read`
 
@@ -25,20 +25,6 @@
 | 悬浮球 | 金币挂件（KMP 版 + 老式版）、一键领挂件、主页面悬浮窗、冷启增长悬浮条 全部去掉 |
 
 「我的」页的金币和提现入口**没有动** —— 需求里没要求。
-
-### 智行火车票 `com.yipiao`
-
-| 位置 | 处理 |
-| --- | --- |
-| 底部主 tab | 保留 **首页 / 抢票 / 订单 / 我的**；隐藏中间的「超级星期二」活动位 |
-| 首页子 tab | 只留 **火车票 / 机票**（去掉 民宿/客栈、酒店） |
-| 首页模块 | 去掉「智行·低价不怕比」及其以下模块，上方工具模块保留 |
-| 「我的」页 | 去掉 **我的足迹 / 周边服务 / 右下悬浮球 / 添加智行福利官横幅** |
-| 订单页 | 去掉 **待支付浮球 / 加微信 banner / 酒店推广卡** |
-| 去支付 / 已预约 | 全能保障弹窗自动点「否」；邀好友页不弹出；余票监控弹窗自动点「暂不开启」 |
-| 原生广告 | 关闭 `TripAdManager` 总开关，banner 不再加载 |
-
-抢票页顶部的「候补管家 / 余票监控」是 CRN 渲染，这一版暂时没处理。
 
 ### 保留的东西
 
@@ -50,7 +36,7 @@
 
 | 项 | 要求 |
 | --- | --- |
-| Android | 8.0+（API 24+） |
+| Android | 7.0+（API 24+） |
 | Root | KernelSU / Magisk，需临时或永久 root |
 | Xposed 框架 | **Vector 2.2** 或 **LSPosed**，Xposed API 101+（模块按 API 102 构建） |
 
@@ -62,9 +48,8 @@
 
 | app | 包名 | 版本 |
 | --- | --- | --- |
-| 番茄免费小说 | `com.dragon.read` | 7.4.3.32（versionCode 74332） |
-| 红果免费短剧 | `com.phoenix.read` | 7.4.3.32（versionCode 74332） |
-| 智行火车票 | `com.yipiao` | 10.25.8（versionCode 710258） |
+| 番茄免费小说 | `com.dragon.read` | 7.4.9.32（versionCode 74932） |
+| 红果免费短剧 | `com.phoenix.read` | 7.4.9.32（versionCode 74932） |
 
 > **app 升级后部分规则可能失效。** 模块对这些情况是容错的：目标方法找不到就跳过那一条并写日志，
 > 不会崩溃也不会影响别的规则。日志里搜 `跳过` 就能看出哪条失效了。
@@ -127,10 +112,8 @@ export JAVA_HOME="C:\Program Files\Java\jdk-21"
 签名的密钥不进仓库。没配 `keystore.properties` 时 release 包会用 debug 签名 —— 能装能用，但换签名
 覆盖安装会失败。要自己签名就照 `keystore.properties.example` 生成一份。
 
-release 包只打 **arm64-v8a** 一份原生库（模块里唯一的 .so 是 DexKit 的结构兜底用）。四份 ABI 全打
-是 2.47 MB，只留 arm64 是 **1.32 MB**，而设备每次只会加载一份。要在 32 位设备上用，把
-`app/build.gradle.kts` 里 `ndk { abiFilters }` 加上 `armeabi-v7a` 重打即可 —— 不加也能跑，
-只是失去按结构找回的能力。
+release 包是**纯 Kotlin、零原生库**（v1.1.1 起已整体移除 DexKit），体积从带 DexKit 时的
+2.47 MB 降到 **0.64 MB**，全 ABI 通用，不需要任何 `abiFilters` 妥协。
 
 ## 目录
 
@@ -150,6 +133,7 @@ app/src/main/kotlin/io/github/wuqiao309/clearapp/
     BookshelfTabs.kt    书架子 tab       ├ 番茄专属
     ProfilePage.kt      我的页           ┘
     FloatingBall.kt     悬浮球 / 悬浮窗（两个 app 共用）
+    ContinueWatchPendant.kt  左边缘「继续观看」短剧挂件（番茄专属）
 
 docs/实现说明.md        每条规则挂在哪个方法上、为什么这么挂
 docs/升级维护.md        app 升级后规则失效时怎么发现、定位、修复、发版

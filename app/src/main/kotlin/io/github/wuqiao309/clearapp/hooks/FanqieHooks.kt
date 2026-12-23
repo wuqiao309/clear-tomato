@@ -22,5 +22,6 @@ class FanqieHooks(
         BookshelfTabs(hooks, resolver, log).install()
         ProfilePage(hooks, resolver, log).install()
         FloatingBall(hooks, resolver, log).install()
+        ContinueWatchPendant(hooks, resolver, log).install()
     }
 }

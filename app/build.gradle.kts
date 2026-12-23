@@ -25,8 +25,8 @@ android {
         applicationId = "io.github.wuqiao309.clearapp"
         minSdk = 24
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.1.1"
+        versionCode = 7
+        versionName = "1.2.0"
     }
 
     signingConfigs {

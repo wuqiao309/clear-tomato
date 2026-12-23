@@ -77,11 +77,11 @@ internal class ProfilePage(
 
     private companion object {
         const val ID_COIN_CARD = "fanqie-mine-coin-card"
-        /** 卡片分发器。7.3.7 是 `lc4.c`、7.3.9 是 `sd4.c`、7.4.3 是 `ye4.c`（混淆包号每次升级都会变）。 */
-        const val CARD_DISPATCHER = "ye4.c"
+        /** 卡片分发器。7.3.7 `lc4.c`、7.3.9 `sd4.c`、7.4.3 `ye4.c`、7.4.9 `ai4.c`（混淆包号每次升级都会变）。 */
+        const val CARD_DISPATCHER = "ai4.c"
 
-        /** 卡片信息类型，同上：7.3.7 是 `vv3.d`、7.3.9 是 `sw3.d`、7.4.3 是 `yx3.d`。 */
-        const val CARD_INFO = "yx3.d"
+        /** 卡片信息类型，同上：7.3.7 `vv3.d`、7.3.9 `sw3.d`、7.4.3 `yx3.d`、7.4.9 `q04.d`。 */
+        const val CARD_INFO = "q04.d"
 
         const val ID_COIN_ENTRANCE = "fanqie-mine-coin-entrance"
         const val CELL_SERVICE = "com.dragon.read.component.biz.impl.mine.card.IBsMineTabCellService"

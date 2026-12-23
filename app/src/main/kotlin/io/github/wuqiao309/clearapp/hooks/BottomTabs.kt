@@ -55,8 +55,9 @@ internal class BottomTabs(
      * 文案，光看代码定不下来。app 升级后改 [Rules] 前先看这几行日志。
      */
     private fun probeTabBar() {
-        hooks.probe("bottom-tab-add", resolver.findMethod(TAB_BAR, "P1", "ig7.g"))
-        hooks.probe("bottom-tab-add-hg", resolver.findMethod(TAB_BAR, "R1", "ve7.g"))
+        // 7.4.9 起底栏添加方法从 P1/R1 换成番茄 `t3(px7.h)` / 红果 `r3(uy7.h)`。
+        hooks.probe("bottom-tab-add", resolver.findMethod(TAB_BAR, "t3", "px7.h"))
+        hooks.probe("bottom-tab-add-hg", resolver.findMethod(TAB_BAR, "r3", "uy7.h"))
         TAB_BUTTONS.forEach { name ->
             hooks.intercept("bottom-tab-label:$name", resolver.findMethod(name, "setText", "String")) { chain ->
                 val type = chain.thisObject?.let { button ->
@@ -75,7 +76,7 @@ internal class BottomTabs(
         const val TAB_TYPE = "com.dragon.read.rpc.model.BottomTabBarItemType"
         const val TAB_BAR = "com.dragon.read.widget.BottomTabBarLayout"
 
-        /** tab 按钮实现的混淆名两个 app 不一样（番茄 `ig7.j`、红果 `ve7.j`），逐个试。 */
-        val TAB_BUTTONS = listOf("ig7.j", "ve7.j")
+        /** tab 按钮实现的混淆名两个 app 不一样（7.4.9 番茄 `px7.h`、红果 `uy7.h`），逐个试。 */
+        val TAB_BUTTONS = listOf("px7.h", "uy7.h", "ig7.j", "ve7.j")
     }
 }

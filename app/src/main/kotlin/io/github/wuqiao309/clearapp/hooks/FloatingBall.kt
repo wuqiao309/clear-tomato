@@ -46,7 +46,10 @@ internal class FloatingBall(
             null
         }
 
-        val show = resolver.findMethodByArity(LEGACY_PENDANT_SERVICE, "tryShowFloatTips", 15)
+        // 7.4.3 是 15 参，7.4.9 末尾多了一个混淆回调参数变成 16 参。
+        val show = listOf(16, 15).firstNotNullOfOrNull {
+            resolver.findMethodByArity(LEGACY_PENDANT_SERVICE, "tryShowFloatTips", it)
+        }
         hooks.intercept("float-pendant-legacy-show", show) { chain ->
             log.info("屏蔽一键领挂件（入口）")
             null
@@ -84,7 +87,7 @@ internal class FloatingBall(
      * 到界面上。方法名两个 app 不一样（番茄 `s`、红果 `t`），所以按参数表找。
      */
     private fun hidePendant() {
-        // 方法名每个版本都在换（7.3.7 `s`、7.3.9 `s`/`t`、7.4.3 `v`），所以名字只是快路径；
+        // 方法名每个版本都在换（7.3.7 `s`、7.3.9 `s`/`t`、7.4.3 `v`、7.4.9 番茄 `u`/红果 `v`），所以名字只是快路径；
         // 真兜底是按形参表找 —— 这个类里 (ViewGroup, int, Context) 只有挂载这一个方法。
         val attach = resolver.findMethodAnyName(
             PENDANT,
@@ -102,7 +105,8 @@ internal class FloatingBall(
 
     /** 继续看悬浮球（KMP 版，会把自己塞进 Activity 的 content 里）。 */
     private fun hideKmpContinueBall() {
-        // 挂载方法 7.3.9 叫 `j(Context)`、7.4.3 叫 `g(Context)`；这个类里只有这一个吃 Context 的方法。
+        // 挂载方法 7.3.9 `j(Context)`、7.4.3 `g(Context)`、7.4.9 番茄 `d(Context)`/红果 `j(Context)`；
+        // 这个类里只有这一个吃 Context 的方法。
         hooks.intercept(
             "float-kmp-continue-attach",
             resolver.findMethodByParams(CONTINUE_BALL, "android.content.Context"),
@@ -144,17 +148,16 @@ internal class FloatingBall(
         const val PENDANT = "com.bytedance.ug.sdk.kmp.novel.pendant.manager.PendantController"
         const val LEGACY_PENDANT_SERVICE = "com.bytedance.ug.sdk.novel.pendant.PendantFloatTipsServiceImpl"
 
-        /** 老式挂件的控制器（混淆名，随版本变）：7.3.9 番茄 `r32.o`/红果 `y32.o`，7.4.3 番茄 `m82.o`/红果 `w42.o`。 */
-        val LEGACY_PENDANT_CANDIDATES = listOf("m82.o", "w42.o", "y32.o", "r32.o")
+        /** 老式挂件的控制器（混淆名，随版本变）：7.3.9 `r32.o`/`y32.o`、7.4.3 `m82.o`/`w42.o`、7.4.9 番茄 `y92.o`/红果 `g62.o`。 */
+        val LEGACY_PENDANT_CANDIDATES = listOf("y92.o", "g62.o", "m82.o", "w42.o", "y32.o", "r32.o")
 
         /** 发帖球的创建者。球自己的类名每次都变，但这个辅助类名可读、稳定。 */
         const val EDITOR_HELPER = "com.dragon.read.social.pagehelper.editor.CommunityInfiniteEditorHelper"
 
         val GROWTH_ENTRIES = listOf(
-            "m",
             "tryShowLowTakeCashFloatingView",
-            // 7.4.3 起宿主把「漫画 7 天引导」「节日漫画引导」整个功能删了（全 dex 扫描零命中），
-            // 这两条规则随之移除 —— 留着只会永远打跳过日志。
+            // 7.4.3 起宿主把「漫画 7 天引导」「节日漫画引导」整个功能删了；
+            // 7.4.9 起 `m()` 入口也消失，只保留仍然存在的提现悬浮条入口。
         )
     }
 }

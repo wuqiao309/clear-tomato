@@ -13,7 +13,11 @@ internal class BookshelfTabs(
 ) {
 
     fun install() {
-        val rebuild = resolver.findMethodAnyName(FRAGMENT, listOf("dh", "ch", "Ih"), "boolean")
+        // 重建方法随版本换名：7.4.3 番茄 `Ih(Z)`，7.4.9 番茄 `ei(Z)` / 红果 `Ki(Z)`。
+        // 与旧版一样，仍是该类里唯一读取注册表静态字段 d 的 (Z)V 方法。
+        val rebuild = resolver.findMethodAnyName(
+            FRAGMENT, listOf("Ih", "ei", "Ki", "dh", "ch"), "boolean"
+        )
         hooks.intercept(ID, rebuild) { chain ->
             dropBlockedTabs()
             chain.proceed()
@@ -47,8 +51,8 @@ internal class BookshelfTabs(
     private companion object {
         const val ID = "fanqie-bookshelf-subtab"
         const val FRAGMENT = "com.dragon.read.component.biz.impl.bookshelf.tab.MultiTabShelfFragment"
-        /** 子 tab 注册表。类名随版本变：7.3.7 是 `t76.i`、7.3.9 是 `hb6.i`、7.4.3 是 `af6.i`。 */
-        val REGISTRY_CANDIDATES = listOf("af6.i", "hb6.i", "t76.i")
+        /** 子 tab 注册表。类名随版本变：7.3.7 `t76.i`、7.3.9 `hb6.i`、7.4.3 `af6.i`、7.4.9 番茄 `nn6.i` / 红果 `fp6.i`。 */
+        val REGISTRY_CANDIDATES = listOf("nn6.i", "fp6.i", "af6.i", "hb6.i", "t76.i")
         const val TAB_LIST_FIELD = "d"
     }
 }
